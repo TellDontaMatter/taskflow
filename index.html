@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Workflow Builder</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-2: #222632;
+    --border: #2a2f3d;
+    --text: #e8eaed;
+    --muted: #9aa0ab;
+    --accent: #5b8def;
+    --accent-hover: #4a7de0;
+    --done: #34c759;
+    --danger: #ff5c5c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 1.2rem; font-weight: 600; }
+  header h1 span { color: var(--accent); }
+  main { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
+  button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  button:hover { background: var(--accent-hover); }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  button.secondary:hover { background: var(--surface-2); }
+  button.small { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+  .projects { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .proj-tab {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .proj-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+  .goal { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .repo-link { font-size: 0.8rem; margin-bottom: 0.75rem; }
+  .repo-link a { color: var(--accent); text-decoration: none; }
+  .repo-link a:hover { text-decoration: underline; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
+  input, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.55rem 0.75rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  .phases { display: flex; flex-direction: column; gap: 0.75rem; }
+  .phase {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .phase-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    font-size: 0.875rem;
+  }
+  .step input[type="checkbox"] { margin-top: 0.15rem; accent-color: var(--accent); }
+  .step.done { text-decoration: line-through; color: var(--muted); }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 0.5rem 0 0.75rem;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: var(--done); width: 0%; transition: width 0.2s; }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem;
+    width: 100%;
+    max-width: 480px;
+  }
+  .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; }
+  .empty { color: var(--muted); text-align: center; padding: 2rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Task<span>Flow</span></h1>
+  <button type="button" class="secondary" id="newProjectBtn">+ New Project</button>
+</header>
+<main>
+  <div class="projects" id="projectNav"></div>
+  <div id="workspace"></div>
+</main>
+
+<div class="modal" id="projectModal">
+  <div class="modal-content">
+    <h3>New Project</h3>
+    <label>Project Name</label>
+    <input type="text" id="projName" placeholder="e.g. Launch my SaaS">
+    <label>Goal</label>
+    <textarea id="projGoal" placeholder="What does done look like? Be specific."></textarea>
+    <label>GitHub Repo (optional)</label>
+    <input type="text" id="projRepo" placeholder="owner/repo  e.g. TellDontaMatter/my-app">
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="cancelProject">Cancel</button>
+      <button type="button" id="createProject">Generate Workflow</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'taskflow_workflows';
+let data = { projects: [], currentId: null };
+
+function load() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) data = JSON.parse(raw);
+  if (!data.projects.length) {
+    const id = Date.now().toString();
+    data.projects = [{
+      id,
+      name: 'Example: Launch a Product',
+      goal: 'Ship a working MVP and get first 10 users',
+      repo: '',
+      phases: generateWorkflow('Ship a working MVP and get first 10 users')
+    }];
+    data.currentId = id;
+    save();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getCurrent() {
+  return data.projects.find(p => p.id === data.currentId);
+}
+
+function generateWorkflow(goal) {
+  const g = goal.toLowerCase();
+  const phases = [
+    {
+      name: '1. Clarify & Define',
+      steps: [
+        { text: 'Write a one-sentence definition of success', done: false },
+        { text: 'List the must-have outcomes (vs nice-to-haves)', done: false },
+        { text: 'Identify who this is for and why it matters', done: false }
+      ]
+    },
+    {
+      name: '2. Research & Constraints',
+      steps: [
+        { text: 'Gather existing knowledge, examples, or competitors', done: false },
+        { text: 'List hard constraints (time, money, skills, tools)', done: false },
+        { text: 'Note any risks or unknowns that need answers', done: false }
+      ]
+    },
+    {
+      name: '3. Design the Path',
+      steps: [
+        { text: 'Break the goal into 3–5 major milestones', done: false },
+        { text: 'Decide the order and dependencies', done: false },
+        { text: 'Choose the tools or methods you will use', done: false }
+      ]
+    },
+    {
+      name: '4. Build / Execute',
+      steps: [
+        { text: 'Create the first working version (even if rough)', done: false },
+        { text: 'Test it against the goal criteria', done: false },
+        { text: 'Fix the biggest gaps before moving on', done: false }
+      ]
+    },
+    {
+      name: '5. Validate & Iterate',
+      steps: [
+        { text: 'Get feedback from the intended user or stakeholder', done: false },
+        { text: 'Measure against the original goal', done: false },
+        { text: 'Decide: ship, improve, or pivot', done: false }
+      ]
+    },
+    {
+      name: '6. Finish & Capture',
+      steps: [
+        { text: 'Complete the final deliverable', done: false },
+        { text: 'Document what worked and what did not', done: false },
+        { text: 'Mark the project complete and archive lessons', done: false }
+      ]
+    }
+  ];
+
+  if (g.includes('app') || g.includes('software') || g.includes('saas') || g.includes('product')) {
+    phases[2].steps.unshift({ text: 'Sketch the core user flow', done: false });
+    phases[3].steps.unshift({ text: 'Build a minimal working prototype', done: false });
+  }
+  if (g.includes('content') || g.includes('video') || g.includes('write') || g.includes('post')) {
+    phases[2].steps.unshift({ text: 'Outline the key pieces or episodes', done: false });
+    phases[3].steps.unshift({ text: 'Produce the first piece end-to-end', done: false });
+  }
+  if (g.includes('business') || g.includes('launch') || g.includes('sell')) {
+    phases[1].steps.push({ text: 'Define pricing or offer if relevant', done: false });
+    phases[4].steps.push({ text: 'Run a small test with real people', done: false });
+  }
+
+  return phases;
+}
+
+function renderNav() {
+  const nav = document.getElementById('projectNav');
+  nav.innerHTML = '';
+  data.projects.forEach(p => {
+    const tab = document.createElement('div');
+    tab.className = 'proj-tab' + (p.id === data.currentId ? ' active' : '');
+    tab.textContent = p.name;
+    tab.onclick = () => {
+      data.currentId = p.id;
+      save();
+      render();
+    };
+    nav.appendChild(tab);
+  });
+}
+
+function renderWorkspace() {
+  const el = document.getElementById('workspace');
+  const proj = getCurrent();
+  if (!proj) {
+    el.innerHTML = '<div class="empty">Create a project to generate its workflow.</div>';
+    return;
+  }
+
+  const total = proj.phases.reduce((s, ph) => s + ph.steps.length, 0);
+  const done = proj.phases.reduce((s, ph) => s + ph.steps.filter(st => st.done).length, 0);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  el.innerHTML = `
+    <div class="card">
+      <h2>${escapeHtml(proj.name)}</h2>
+      <div class="goal">${escapeHtml(proj.goal)}</div>
+      ${proj.repo ? `<div class="repo-link"><a href="https://github.com/${escapeHtml(proj.repo)}" target="_blank">GitHub: ${escapeHtml(proj.repo)} →</a></div>` : ''}
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem">${done} / ${total} steps · ${pct}%</div>
+      <div class="phases" id="phases"></div>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem">
+        <button type="button" class="secondary small" id="regenBtn">Regenerate Steps</button>
+        <button type="button" class="secondary small" id="deleteProj">Delete Project</button>
+      </div>
+    </div>
+  `;
+
+  const phasesEl = document.getElementById('phases');
+  proj.phases.forEach((phase, pi) => {
+    const phaseDiv = document.createElement('div');
+    phaseDiv.className = 'phase';
+    phaseDiv.innerHTML = `<div class="phase-header">${escapeHtml(phase.name)}</div>`;
+    phase.steps.forEach((step, si) => {
+      const stepDiv = document.createElement('div');
+      stepDiv.className = 'step' + (step.done ? ' done' : '');
+      stepDiv.innerHTML = `
+        <input type="checkbox" ${step.done ? 'checked' : ''} data-pi="${pi}" data-si="${si}">
+        <span>${escapeHtml(step.text)}</span>
+      `;
+      phasesEl.appendChild(phaseDiv);
+      phaseDiv.appendChild(stepDiv);
+    });
+    phasesEl.appendChild(phaseDiv);
+  });
+
+  document.querySelectorAll('#phases input[type="checkbox"]').forEach(cb => {
+    cb.onchange = () => {
+      const pi = +cb.dataset.pi;
+      const si = +cb.dataset.si;
+      proj.phases[pi].steps[si].done = cb.checked;
+      save();
+      render();
+    };
+  });
+
+  document.getElementById('regenBtn').onclick = () => {
+    if (confirm('Replace current steps with a fresh generated workflow?')) {
+      proj.phases = generateWorkflow(proj.goal);
+      save();
+      render();
+    }
+  };
+  document.getElementById('deleteProj').onclick = () => {
+    if (confirm('Delete this project?')) {
+      data.projects = data.projects.filter(p => p.id !== proj.id);
+      data.currentId = data.projects[0]?.id || null;
+      save();
+      render();
+    }
+  };
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+function render() {
+  renderNav();
+  renderWorkspace();
+}
+
+document.getElementById('newProjectBtn').onclick = () => {
+  document.getElementById('projName').value = '';
+  document.getElementById('projGoal').value = '';
+  document.getElementById('projRepo').value = '';
+  document.getElementById('projectModal').classList.add('open');
+};
+document.getElementById('cancelProject').onclick = () => {
+  document.getElementById('projectModal').classList.remove('open');
+};
+document.getElementById('createProject').onclick = () => {
+  const name = document.getElementById('projName').value.trim();
+  const goal = document.getElementById('projGoal').value.trim();
+  const repo = document.getElementById('projRepo').value.trim();
+  if (!name || !goal) return;
+  const id = Date.now().toString();
+  data.projects.push({
+    id,
+    name,
+    goal,
+    repo,
+    phases: generateWorkflow(goal)
+  });
+  data.currentId = id;
+  save();
+  document.getElementById('projectModal').classList.remove('open');
+  render();
+};
+
+document.getElementById('projectModal').addEventListener('click', e => {
+  if (e.target.id === 'projectModal') e.target.classList.remove('open');
+});
+
+load();
+render();
+</script>
+</body>
+</html>
