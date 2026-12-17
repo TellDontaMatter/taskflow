@@ -1,0 +1,16 @@
+{
+  "id": "example",
+  "name": "Example: Launch a Product",
+  "goal": "Ship a working MVP and get first 10 users",
+  "repo": "TellDontaMatter/taskflow",
+  "phases": [
+    {
+      "name": "1. Clarify & Define",
+      "steps": [
+        { "text": "Write a one-sentence definition of success", "done": false },
+        { "text": "List the must-have outcomes (vs nice-to-haves)", "done": false },
+        { "text": "Identify who this is for and why it matters", "done": false }
+      ]
+    }
+  ]
+}
