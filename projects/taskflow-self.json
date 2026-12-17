@@ -1,0 +1,56 @@
+{
+  "id": "taskflow-self",
+  "name": "TaskFlow App",
+  "goal": "Ship a usable workflow builder that links projects to GitHub repos and stores data as JSON in the repo",
+  "repo": "TellDontaMatter/taskflow",
+  "phases": [
+    {
+      "name": "1. Clarify & Define",
+      "steps": [
+        { "text": "Define core user flow: create project → set goal → generate steps", "done": true },
+        { "text": "Decide on repo-as-source-of-truth for projects", "done": true },
+        { "text": "Identify who this is for (solo builders linking goals to code)", "done": true }
+      ]
+    },
+    {
+      "name": "2. Research & Constraints",
+      "steps": [
+        { "text": "Confirm single-file HTML + localStorage is enough for MVP", "done": true },
+        { "text": "List constraints: no backend, browser-only persistence", "done": true },
+        { "text": "Note export/import as the bridge to the repo", "done": true }
+      ]
+    },
+    {
+      "name": "3. Design the Path",
+      "steps": [
+        { "text": "Sketch the core user flow", "done": true },
+        { "text": "Add Export JSON / Import JSON buttons", "done": true },
+        { "text": "Create projects/ folder structure in the repo", "done": true }
+      ]
+    },
+    {
+      "name": "4. Build / Execute",
+      "steps": [
+        { "text": "Build a minimal working prototype", "done": true },
+        { "text": "Push index.html with export/import to main", "done": false },
+        { "text": "Enable GitHub Pages for live URL", "done": false }
+      ]
+    },
+    {
+      "name": "5. Validate & Iterate",
+      "steps": [
+        { "text": "Test full loop: create → export → edit in repo → import", "done": false },
+        { "text": "Get feedback on step generation quality", "done": false },
+        { "text": "Decide next features (due dates, notes, auto-sync)", "done": false }
+      ]
+    },
+    {
+      "name": "6. Finish & Capture",
+      "steps": [
+        { "text": "Document the workflow in README", "done": true },
+        { "text": "Mark MVP complete", "done": false },
+        { "text": "Archive lessons for next iteration", "done": false }
+      ]
+    }
+  ]
+}
