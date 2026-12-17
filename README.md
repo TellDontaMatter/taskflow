@@ -22,6 +22,16 @@ Once GitHub Pages is enabled:
 2. Click **+ New Project**
 3. Enter name, goal, and optional GitHub repo
 4. Work the generated steps
+5. Export JSON and drop it into `projects/` to keep the repo as source of truth
+
+## Automation
+
+- **GitHub Action** (`.github/workflows/validate-projects.yml`) runs on every push/PR that touches project JSON and validates syntax + required fields (`name`, `goal`, `phases`).
+- **Local pre-commit hook** lives in `.githooks/`. To enable it after cloning:
+  ```bash
+  git config core.hooksPath .githooks
+  chmod +x .githooks/pre-commit
+  ```
 
 ## Stack
 
