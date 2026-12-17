@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TaskFlow — Workflow Builder</title>
+<title>TaskSteady — Workflow Builder</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -143,7 +143,7 @@
 </head>
 <body>
 <header>
-  <h1>Task<span>Flow</span></h1>
+  <h1>Task<span>Steady</span></h1>
   <button type="button" class="secondary" id="newProjectBtn">+ New Project</button>
 </header>
 <main>
@@ -168,7 +168,7 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'taskflow_workflows';
+const STORAGE_KEY = 'tasksteady_workflows';
 let data = { projects: [], currentId: null };
 
 function load() {
@@ -197,7 +197,7 @@ function getCurrent() {
 }
 
 function generateWorkflow(goal) {
-  const g = goal.toLowerCase();
+  const g = (goal || '').toLowerCase();
   const phases = [
     {
       name: '1. Clarify & Define',
@@ -249,17 +249,31 @@ function generateWorkflow(goal) {
     }
   ];
 
-  if (g.includes('app') || g.includes('software') || g.includes('saas') || g.includes('product')) {
-    phases[2].steps.unshift({ text: 'Sketch the core user flow', done: false });
+  // Smarter, goal-type specific additions
+  if (/app|software|saas|product|tool|web/.test(g)) {
+    phases[2].steps.unshift({ text: 'Sketch the core user flow and key screens', done: false });
     phases[3].steps.unshift({ text: 'Build a minimal working prototype', done: false });
+    phases[4].steps.push({ text: 'Run a quick usability check with one real user', done: false });
   }
-  if (g.includes('content') || g.includes('video') || g.includes('write') || g.includes('post')) {
-    phases[2].steps.unshift({ text: 'Outline the key pieces or episodes', done: false });
+  if (/content|video|write|post|episode|script|podcast/.test(g)) {
+    phases[2].steps.unshift({ text: 'Outline the key pieces, episodes, or sections', done: false });
     phases[3].steps.unshift({ text: 'Produce the first piece end-to-end', done: false });
+    phases[4].steps.push({ text: 'Review the first piece against the original goal', done: false });
   }
-  if (g.includes('business') || g.includes('launch') || g.includes('sell')) {
-    phases[1].steps.push({ text: 'Define pricing or offer if relevant', done: false });
-    phases[4].steps.push({ text: 'Run a small test with real people', done: false });
+  if (/business|launch|sell|offer|revenue|customer/.test(g)) {
+    phases[1].steps.push({ text: 'Define the offer, pricing, or value exchange', done: false });
+    phases[4].steps.push({ text: 'Run a small test with real people or a soft launch', done: false });
+    phases[5].steps.unshift({ text: 'Capture what buyers or users actually said', done: false });
+  }
+  if (/learn|study|skill|course|practice/.test(g)) {
+    phases[2].steps.unshift({ text: 'Identify the core skills or knowledge gaps', done: false });
+    phases[3].steps.unshift({ text: 'Do a first deliberate practice session', done: false });
+    phases[4].steps.push({ text: 'Test yourself or teach the concept to someone else', done: false });
+  }
+  if (/research|investigate|analyze|data/.test(g)) {
+    phases[1].steps.push({ text: 'Define the key questions the research must answer', done: false });
+    phases[3].steps.unshift({ text: 'Collect the first batch of evidence or data', done: false });
+    phases[4].steps.push({ text: 'Summarize findings against the original questions', done: false });
   }
 
   return phases;
