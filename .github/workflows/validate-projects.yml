@@ -1,0 +1,49 @@
+name: Validate Project JSONs
+
+on:
+  push:
+    paths:
+      - 'projects/**/*.json'
+      - '.github/workflows/validate-projects.yml'
+  pull_request:
+    paths:
+      - 'projects/**/*.json'
+      - '.github/workflows/validate-projects.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON syntax and required fields
+        run: |
+          set -e
+          echo "Checking projects/*.json ..."
+          shopt -s nullglob
+          files=(projects/*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No project JSON files found."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Validating $f"
+            # Syntax check
+            python3 -m json.tool "$f" > /dev/null
+            # Required fields
+            python3 - << PY
+          import json, sys
+          with open("$f") as fh:
+              data = json.load(fh)
+          required = ["name", "goal", "phases"]
+          missing = [k for k in required if k not in data]
+          if missing:
+              print(f"ERROR: $f missing fields: {missing}")
+              sys.exit(1)
+          if not isinstance(data.get("phases"), list):
+              print(f"ERROR: $f 'phases' must be a list")
+              sys.exit(1)
+          print(f"OK: $f")
+          PY
+          done
+          echo "All project JSON files are valid."

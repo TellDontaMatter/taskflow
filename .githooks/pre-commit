@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Local pre-commit hook for TaskFlow
+# Validates any staged projects/*.json files
+
+set -e
+
+echo "Running TaskFlow pre-commit JSON check..."
+
+# Get staged JSON files under projects/
+staged=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^projects/.*\.json$' || true)
+
+if [ -z "$staged" ]; then
+  echo "No project JSON files staged. Skipping."
+  exit 0
+fi
+
+for f in $staged; do
+  echo "Checking $f"
+  # Syntax
+  python3 -m json.tool "$f" > /dev/null || {
+    echo "ERROR: $f is not valid JSON"
+    exit 1
+  }
+  # Required fields
+  python3 - << PY || exit 1
+import json, sys
+with open("$f") as fh:
+    data = json.load(fh)
+required = ["name", "goal", "phases"]
+missing = [k for k in required if k not in data]
+if missing:
+    print(f"ERROR: {missing} missing in $f")
+    sys.exit(1)
+if not isinstance(data.get("phases"), list):
+    print(f"ERROR: phases must be a list in $f")
+    sys.exit(1)
+print(f"OK: $f")
+PY
+done
+
+echo "Pre-commit check passed."
