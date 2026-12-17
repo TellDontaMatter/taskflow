@@ -301,7 +301,9 @@ function renderWorkspace() {
       <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem">${done} / ${total} steps · ${pct}%</div>
       <div class="phases" id="phases"></div>
-      <div style="margin-top:1rem;display:flex;gap:0.5rem">
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button type="button" class="secondary small" id="exportBtn">Export JSON</button>
+        <button type="button" class="secondary small" id="importBtn">Import JSON</button>
         <button type="button" class="secondary small" id="regenBtn">Regenerate Steps</button>
         <button type="button" class="secondary small" id="deleteProj">Delete Project</button>
       </div>
@@ -350,6 +352,40 @@ function renderWorkspace() {
       save();
       render();
     }
+  };
+
+  document.getElementById('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (proj.name || 'project').replace(/\s+/g, '-').toLowerCase() + '.json';
+    a.click();
+  };
+
+  document.getElementById('importBtn').onclick = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/json,.json';
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported.name || !imported.goal || !imported.phases) throw new Error('Invalid project');
+          imported.id = Date.now().toString();
+          data.projects.push(imported);
+          data.currentId = imported.id;
+          save();
+          render();
+        } catch (err) {
+          alert('Could not import: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
   };
 }
 
