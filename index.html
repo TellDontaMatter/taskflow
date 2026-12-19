@@ -5,140 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TaskSteady — Workflow Builder</title>
 <style>
-  :root {
-    --bg: #0f1117;
-    --surface: #1a1d27;
-    --surface-2: #222632;
-    --border: #2a2f3d;
-    --text: #e8eaed;
-    --muted: #9aa0ab;
-    --accent: #5b8def;
-    --accent-hover: #4a7de0;
-    --done: #34c759;
-    --danger: #ff5c5c;
-  }
+  :root { --bg: #0f1117; --surface: #1a1d27; --surface-2: #222632; --border: #2a2f3d; --text: #e8eaed; --muted: #9aa0ab; --accent: #5b8def; --accent-hover: #4a7de0; --done: #34c759; --danger: #ff5c5c; --locked: #a78bfa; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-  }
-  header {
-    padding: 1.1rem 1.5rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; }
   header h1 { font-size: 1.2rem; font-weight: 600; }
   header h1 span { color: var(--accent); }
   main { max-width: 860px; margin: 0 auto; padding: 1.5rem; }
-  button {
-    background: var(--accent);
-    color: white;
-    border: none;
-    padding: 0.55rem 1rem;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
-  }
+  button { background: var(--accent); color: white; border: none; padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
   button:hover { background: var(--accent-hover); }
-  button.secondary {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
+  button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
   button.secondary:hover { background: var(--surface-2); }
   button.small { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+  button.danger { background: var(--danger); }
   .projects { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
-  .proj-tab {
-    padding: 0.4rem 0.85rem;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    font-size: 0.85rem;
-  }
+  .proj-tab { padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; font-size: 0.85rem; }
   .proj-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.25rem;
-    margin-bottom: 1rem;
-  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
   .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; }
   .goal { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
   .repo-link { font-size: 0.8rem; margin-bottom: 0.75rem; }
   .repo-link a { color: var(--accent); text-decoration: none; }
-  .repo-link a:hover { text-decoration: underline; }
   label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
-  input, textarea {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.55rem 0.75rem;
-    color: var(--text);
-    font-size: 0.9rem;
-    margin-bottom: 0.75rem;
-  }
+  input, textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.75rem; color: var(--text); font-size: 0.9rem; margin-bottom: 0.75rem; }
   textarea { min-height: 70px; resize: vertical; }
   .phases { display: flex; flex-direction: column; gap: 0.75rem; }
-  .phase {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.9rem 1rem;
-  }
-  .phase-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-  .step {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    padding: 0.4rem 0;
-    font-size: 0.875rem;
-  }
+  .phase { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
+  .phase-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+  .step { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.875rem; }
+  .step.locked { opacity: 0.85; }
+  .step.locked span { color: var(--locked); }
   .step input[type="checkbox"] { margin-top: 0.15rem; accent-color: var(--accent); }
   .step.done { text-decoration: line-through; color: var(--muted); }
-  .progress-bar {
-    height: 6px;
-    background: var(--border);
-    border-radius: 3px;
-    margin: 0.5rem 0 0.75rem;
-    overflow: hidden;
-  }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; margin: 0.5rem 0 0.75rem; overflow: hidden; }
   .progress-fill { height: 100%; background: var(--done); width: 0%; transition: width 0.2s; }
-  .modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-  }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 100; }
   .modal.open { display: flex; }
-  .modal-content {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 1.4rem;
-    width: 100%;
-    max-width: 480px;
-  }
+  .modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; width: 100%; max-width: 480px; }
   .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; }
   .empty { color: var(--muted); text-align: center; padding: 2rem; }
+  .log-entry { background: var(--bg); border-left: 3px solid var(--accent); padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; font-size: 0.85rem; border-radius: 0 6px 6px 0; }
+  .log-entry .meta { color: var(--muted); font-size: 0.75rem; margin-bottom: 0.25rem; }
+  .log-entry.closed { border-left-color: var(--muted); opacity: 0.7; }
+  .branch-tag { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.7rem; margin-left: 0.4rem; }
+  .link-badge { display: inline-flex; align-items: center; gap: 0.3rem; background: var(--surface-2); border-radius: 4px; padding: 0.15rem 0.5rem; font-size: 0.75rem; margin-right: 0.4rem; margin-bottom: 0.3rem; }
+  .link-type { color: var(--accent); font-weight: 600; }
+  .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .tab { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.85rem; border-bottom: 2px solid transparent; color: var(--muted); }
+  .tab.active { border-bottom-color: var(--accent); color: var(--text); }
 </style>
 </head>
 <body>
@@ -159,7 +73,7 @@
     <label>Goal</label>
     <textarea id="projGoal" placeholder="What does done look like? Be specific."></textarea>
     <label>GitHub Repo (optional)</label>
-    <input type="text" id="projRepo" placeholder="owner/repo  e.g. TellDontaMatter/my-app">
+    <input type="text" id="projRepo" placeholder="owner/repo">
     <div class="modal-actions">
       <button type="button" class="secondary" id="cancelProject">Cancel</button>
       <button type="button" id="createProject">Generate Workflow</button>
@@ -168,114 +82,84 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'tasksteady_workflows';
-let data = { projects: [], currentId: null };
+const STORAGE_KEY = 'tasksteady_v2';
+const LINK_TYPES = ['supports', 'contradicts', 'depends-on', 'updates', 'references'];
+let data = { projects: [], currentId: null, activeTab: 'workflow' };
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function now() { return new Date().toISOString(); }
+function today() { return new Date().toISOString().slice(0, 10); }
 
 function load() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) data = JSON.parse(raw);
   if (!data.projects.length) {
-    const id = Date.now().toString();
+    const id = uid();
     data.projects = [{
-      id,
-      name: 'Example: Launch a Product',
+      id, name: 'Example: Launch a Product',
       goal: 'Ship a working MVP and get first 10 users',
       repo: '',
-      phases: generateWorkflow('Ship a working MVP and get first 10 users')
+      branch: 'main',
+      branches: { main: { phases: generateWorkflow('Ship a working MVP and get first 10 users') } },
+      log: [],
+      links: [],
+      closedDays: []
     }];
     data.currentId = id;
     save();
   }
 }
 
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function getCurrent() {
-  return data.projects.find(p => p.id === data.currentId);
-}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getCurrent() { return data.projects.find(p => p.id === data.currentId); }
+function getPhases(proj) { return proj.branches[proj.branch]?.phases || []; }
 
 function generateWorkflow(goal) {
   const g = (goal || '').toLowerCase();
   const phases = [
-    {
-      name: '1. Clarify & Define',
-      steps: [
-        { text: 'Write a one-sentence definition of success', done: false },
-        { text: 'List the must-have outcomes (vs nice-to-haves)', done: false },
-        { text: 'Identify who this is for and why it matters', done: false }
-      ]
-    },
-    {
-      name: '2. Research & Constraints',
-      steps: [
-        { text: 'Gather existing knowledge, examples, or competitors', done: false },
-        { text: 'List hard constraints (time, money, skills, tools)', done: false },
-        { text: 'Note any risks or unknowns that need answers', done: false }
-      ]
-    },
-    {
-      name: '3. Design the Path',
-      steps: [
-        { text: 'Break the goal into 3–5 major milestones', done: false },
-        { text: 'Decide the order and dependencies', done: false },
-        { text: 'Choose the tools or methods you will use', done: false }
-      ]
-    },
-    {
-      name: '4. Build / Execute',
-      steps: [
-        { text: 'Create the first working version (even if rough)', done: false },
-        { text: 'Test it against the goal criteria', done: false },
-        { text: 'Fix the biggest gaps before moving on', done: false }
-      ]
-    },
-    {
-      name: '5. Validate & Iterate',
-      steps: [
-        { text: 'Get feedback from the intended user or stakeholder', done: false },
-        { text: 'Measure against the original goal', done: false },
-        { text: 'Decide: ship, improve, or pivot', done: false }
-      ]
-    },
-    {
-      name: '6. Finish & Capture',
-      steps: [
-        { text: 'Complete the final deliverable', done: false },
-        { text: 'Document what worked and what did not', done: false },
-        { text: 'Mark the project complete and archive lessons', done: false }
-      ]
-    }
+    { name: '1. Clarify & Define', steps: [
+      { id: uid(), text: 'Write a one-sentence definition of success', done: false, locked: false },
+      { id: uid(), text: 'List the must-have outcomes (vs nice-to-haves)', done: false, locked: false },
+      { id: uid(), text: 'Identify who this is for and why it matters', done: false, locked: false }
+    ]},
+    { name: '2. Research & Constraints', steps: [
+      { id: uid(), text: 'Gather existing knowledge, examples, or competitors', done: false, locked: false },
+      { id: uid(), text: 'List hard constraints (time, money, skills, tools)', done: false, locked: false },
+      { id: uid(), text: 'Note any risks or unknowns that need answers', done: false, locked: false }
+    ]},
+    { name: '3. Design the Path', steps: [
+      { id: uid(), text: 'Break the goal into 3–5 major milestones', done: false, locked: false },
+      { id: uid(), text: 'Decide the order and dependencies', done: false, locked: false },
+      { id: uid(), text: 'Choose the tools or methods you will use', done: false, locked: false }
+    ]},
+    { name: '4. Build / Execute', steps: [
+      { id: uid(), text: 'Create the first working version (even if rough)', done: false, locked: false },
+      { id: uid(), text: 'Test it against the goal criteria', done: false, locked: false },
+      { id: uid(), text: 'Fix the biggest gaps before moving on', done: false, locked: false }
+    ]},
+    { name: '5. Validate & Iterate', steps: [
+      { id: uid(), text: 'Get feedback from the intended user or stakeholder', done: false, locked: false },
+      { id: uid(), text: 'Measure against the original goal', done: false, locked: false },
+      { id: uid(), text: 'Decide: ship, improve, or pivot', done: false, locked: false }
+    ]},
+    { name: '6. Finish & Capture', steps: [
+      { id: uid(), text: 'Complete the final deliverable', done: false, locked: false },
+      { id: uid(), text: 'Document what worked and what did not', done: false, locked: false },
+      { id: uid(), text: 'Mark the project complete and archive lessons', done: false, locked: false }
+    ]}
   ];
-
-  // Smarter, goal-type specific additions
   if (/app|software|saas|product|tool|web/.test(g)) {
-    phases[2].steps.unshift({ text: 'Sketch the core user flow and key screens', done: false });
-    phases[3].steps.unshift({ text: 'Build a minimal working prototype', done: false });
-    phases[4].steps.push({ text: 'Run a quick usability check with one real user', done: false });
+    phases[2].steps.unshift({ id: uid(), text: 'Sketch the core user flow and key screens', done: false, locked: false });
+    phases[3].steps.unshift({ id: uid(), text: 'Build a minimal working prototype', done: false, locked: false });
   }
   if (/content|video|write|post|episode|script|podcast/.test(g)) {
-    phases[2].steps.unshift({ text: 'Outline the key pieces, episodes, or sections', done: false });
-    phases[3].steps.unshift({ text: 'Produce the first piece end-to-end', done: false });
-    phases[4].steps.push({ text: 'Review the first piece against the original goal', done: false });
+    phases[2].steps.unshift({ id: uid(), text: 'Outline the key pieces, episodes, or sections', done: false, locked: false });
+    phases[3].steps.unshift({ id: uid(), text: 'Produce the first piece end-to-end', done: false, locked: false });
   }
   if (/business|launch|sell|offer|revenue|customer/.test(g)) {
-    phases[1].steps.push({ text: 'Define the offer, pricing, or value exchange', done: false });
-    phases[4].steps.push({ text: 'Run a small test with real people or a soft launch', done: false });
-    phases[5].steps.unshift({ text: 'Capture what buyers or users actually said', done: false });
+    phases[1].steps.push({ id: uid(), text: 'Define the offer, pricing, or value exchange', done: false, locked: false });
+    phases[4].steps.push({ id: uid(), text: 'Run a small test with real people or a soft launch', done: false, locked: false });
   }
-  if (/learn|study|skill|course|practice/.test(g)) {
-    phases[2].steps.unshift({ text: 'Identify the core skills or knowledge gaps', done: false });
-    phases[3].steps.unshift({ text: 'Do a first deliberate practice session', done: false });
-    phases[4].steps.push({ text: 'Test yourself or teach the concept to someone else', done: false });
-  }
-  if (/research|investigate|analyze|data/.test(g)) {
-    phases[1].steps.push({ text: 'Define the key questions the research must answer', done: false });
-    phases[3].steps.unshift({ text: 'Collect the first batch of evidence or data', done: false });
-    phases[4].steps.push({ text: 'Summarize findings against the original questions', done: false });
-  }
-
   return phases;
 }
 
@@ -286,11 +170,7 @@ function renderNav() {
     const tab = document.createElement('div');
     tab.className = 'proj-tab' + (p.id === data.currentId ? ' active' : '');
     tab.textContent = p.name;
-    tab.onclick = () => {
-      data.currentId = p.id;
-      save();
-      render();
-    };
+    tab.onclick = () => { data.currentId = p.id; save(); render(); };
     nav.appendChild(tab);
   });
 }
@@ -298,76 +178,76 @@ function renderNav() {
 function renderWorkspace() {
   const el = document.getElementById('workspace');
   const proj = getCurrent();
-  if (!proj) {
-    el.innerHTML = '<div class="empty">Create a project to generate its workflow.</div>';
-    return;
-  }
+  if (!proj) { el.innerHTML = '<div class="empty">Create a project to generate its workflow.</div>'; return; }
 
-  const total = proj.phases.reduce((s, ph) => s + ph.steps.length, 0);
-  const done = proj.phases.reduce((s, ph) => s + ph.steps.filter(st => st.done).length, 0);
+  const phases = getPhases(proj);
+  const total = phases.reduce((s, ph) => s + ph.steps.length, 0);
+  const done = phases.reduce((s, ph) => s + ph.steps.filter(st => st.done).length, 0);
   const pct = total ? Math.round((done / total) * 100) : 0;
+  const branches = Object.keys(proj.branches || {});
+  const dayClosed = proj.closedDays?.includes(today());
 
   el.innerHTML = `
+    <div class="tabs">
+      <div class="tab ${data.activeTab === 'workflow' ? 'active' : ''}" data-tab="workflow">Workflow</div>
+      <div class="tab ${data.activeTab === 'log' ? 'active' : ''}" data-tab="log">Log</div>
+      <div class="tab ${data.activeTab === 'links' ? 'active' : ''}" data-tab="links">Links</div>
+    </div>
     <div class="card">
-      <h2>${escapeHtml(proj.name)}</h2>
+      <h2>${escapeHtml(proj.name)} <span class="branch-tag">${escapeHtml(proj.branch || 'main')}</span></h2>
       <div class="goal">${escapeHtml(proj.goal)}</div>
       ${proj.repo ? `<div class="repo-link"><a href="https://github.com/${escapeHtml(proj.repo)}" target="_blank">GitHub: ${escapeHtml(proj.repo)} →</a></div>` : ''}
+      <div style="margin-bottom:0.75rem;font-size:0.8rem">
+        Branch: <select id="branchSelect" style="width:auto;display:inline;margin:0 0.5rem">
+          ${branches.map(b => `<option ${b === proj.branch ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+        <button type="button" class="secondary small" id="newBranchBtn">+ Branch</button>
+      </div>
       <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
       <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.75rem">${done} / ${total} steps · ${pct}%</div>
-      <div class="phases" id="phases"></div>
+      <div id="tabContent"></div>
       <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
         <button type="button" class="secondary small" id="exportBtn">Export JSON</button>
         <button type="button" class="secondary small" id="importBtn">Import JSON</button>
         <button type="button" class="secondary small" id="regenBtn">Regenerate Steps</button>
-        <button type="button" class="secondary small" id="deleteProj">Delete Project</button>
+        <button type="button" class="danger small" id="deleteProj">Delete Project</button>
       </div>
     </div>
   `;
 
-  const phasesEl = document.getElementById('phases');
-  proj.phases.forEach((phase, pi) => {
-    const phaseDiv = document.createElement('div');
-    phaseDiv.className = 'phase';
-    phaseDiv.innerHTML = `<div class="phase-header">${escapeHtml(phase.name)}</div>`;
-    phase.steps.forEach((step, si) => {
-      const stepDiv = document.createElement('div');
-      stepDiv.className = 'step' + (step.done ? ' done' : '');
-      stepDiv.innerHTML = `
-        <input type="checkbox" ${step.done ? 'checked' : ''} data-pi="${pi}" data-si="${si}">
-        <span>${escapeHtml(step.text)}</span>
-      `;
-      phasesEl.appendChild(phaseDiv);
-      phaseDiv.appendChild(stepDiv);
-    });
-    phasesEl.appendChild(phaseDiv);
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => { data.activeTab = t.dataset.tab; save(); render(); };
   });
 
-  document.querySelectorAll('#phases input[type="checkbox"]').forEach(cb => {
-    cb.onchange = () => {
-      const pi = +cb.dataset.pi;
-      const si = +cb.dataset.si;
-      proj.phases[pi].steps[si].done = cb.checked;
-      save();
-      render();
-    };
-  });
+  const content = document.getElementById('tabContent');
+  if (data.activeTab === 'workflow') renderWorkflow(content, proj, phases);
+  else if (data.activeTab === 'log') renderLog(content, proj, dayClosed);
+  else if (data.activeTab === 'links') renderLinks(content, proj);
 
+  document.getElementById('branchSelect').onchange = e => {
+    proj.branch = e.target.value;
+    save(); render();
+  };
+  document.getElementById('newBranchBtn').onclick = () => {
+    const name = prompt('Branch name:');
+    if (!name || proj.branches[name]) return;
+    proj.branches[name] = JSON.parse(JSON.stringify(proj.branches[proj.branch]));
+    proj.branch = name;
+    save(); render();
+  };
   document.getElementById('regenBtn').onclick = () => {
-    if (confirm('Replace current steps with a fresh generated workflow?')) {
-      proj.phases = generateWorkflow(proj.goal);
-      save();
-      render();
+    if (confirm('Replace current branch steps with a fresh generated workflow?')) {
+      proj.branches[proj.branch].phases = generateWorkflow(proj.goal);
+      save(); render();
     }
   };
   document.getElementById('deleteProj').onclick = () => {
     if (confirm('Delete this project?')) {
       data.projects = data.projects.filter(p => p.id !== proj.id);
       data.currentId = data.projects[0]?.id || null;
-      save();
-      render();
+      save(); render();
     }
   };
-
   document.getElementById('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -375,11 +255,10 @@ function renderWorkspace() {
     a.download = (proj.name || 'project').replace(/\s+/g, '-').toLowerCase() + '.json';
     a.click();
   };
-
   document.getElementById('importBtn').onclick = () => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'application/json,.json';
+    input.accept = '.json';
     input.onchange = e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -387,15 +266,12 @@ function renderWorkspace() {
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          if (!imported.name || !imported.goal || !imported.phases) throw new Error('Invalid project');
-          imported.id = Date.now().toString();
+          if (!imported.name || !imported.goal) throw new Error('Invalid');
+          imported.id = uid();
           data.projects.push(imported);
           data.currentId = imported.id;
-          save();
-          render();
-        } catch (err) {
-          alert('Could not import: ' + err.message);
-        }
+          save(); render();
+        } catch (err) { alert('Import failed: ' + err.message); }
       };
       reader.readAsText(file);
     };
@@ -403,16 +279,113 @@ function renderWorkspace() {
   };
 }
 
-function escapeHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = str || '';
-  return d.innerHTML;
+function renderWorkflow(el, proj, phases) {
+  el.innerHTML = '<div class="phases" id="phases"></div>';
+  const phasesEl = document.getElementById('phases');
+  phases.forEach((phase, pi) => {
+    const phaseDiv = document.createElement('div');
+    phaseDiv.className = 'phase';
+    phaseDiv.innerHTML = `<div class="phase-header">${escapeHtml(phase.name)}</div>`;
+    phase.steps.forEach((step, si) => {
+      const stepDiv = document.createElement('div');
+      stepDiv.className = 'step' + (step.done ? ' done' : '') + (step.locked ? ' locked' : '');
+      stepDiv.innerHTML = `
+        <input type="checkbox" ${step.done ? 'checked' : ''} ${step.locked ? 'disabled' : ''} data-pi="${pi}" data-si="${si}">
+        <span>${escapeHtml(step.text)}</span>
+        ${step.locked ? '<span style="font-size:0.7rem;color:var(--locked)">🔒</span>' : `<button type="button" class="secondary small" data-lock="${pi}-${si}" style="margin-left:auto">Lock</button>`}
+      `;
+      phaseDiv.appendChild(stepDiv);
+    });
+    phasesEl.appendChild(phaseDiv);
+  });
+
+  phasesEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.onchange = () => {
+      const pi = +cb.dataset.pi, si = +cb.dataset.si;
+      phases[pi].steps[si].done = cb.checked;
+      save(); render();
+    };
+  });
+  phasesEl.querySelectorAll('[data-lock]').forEach(btn => {
+    btn.onclick = () => {
+      const [pi, si] = btn.dataset.lock.split('-').map(Number);
+      phases[pi].steps[si].locked = true;
+      save(); render();
+    };
+  });
 }
 
-function render() {
-  renderNav();
-  renderWorkspace();
+function renderLog(el, proj, dayClosed) {
+  const entries = (proj.log || []).slice().reverse();
+  el.innerHTML = `
+    <div style="margin-bottom:0.75rem">
+      ${dayClosed ? '<div style="color:var(--muted);font-size:0.85rem;margin-bottom:0.5rem">Today is closed. New entries go to tomorrow or as addendum.</div>' : ''}
+      <textarea id="logInput" placeholder="Append a log entry..." ${dayClosed ? 'disabled' : ''}></textarea>
+      <button type="button" id="addLogBtn" ${dayClosed ? 'disabled' : ''}>Append Entry</button>
+      <button type="button" class="secondary" id="closeDayBtn" style="margin-left:0.5rem" ${dayClosed ? 'disabled' : ''}>Close Today</button>
+    </div>
+    <div id="logList"></div>
+  `;
+  const list = document.getElementById('logList');
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'log-entry' + (e.closed ? ' closed' : '');
+    div.innerHTML = `<div class="meta">${new Date(e.ts).toLocaleString()} · #${e.id.slice(-4)}</div>${escapeHtml(e.text)}${e.refs ? ` <span style="color:var(--accent)">→ #${e.refs}</span>` : ''}`;
+    list.appendChild(div);
+  });
+  if (!dayClosed) {
+    document.getElementById('addLogBtn').onclick = () => {
+      const text = document.getElementById('logInput').value.trim();
+      if (!text) return;
+      const refs = prompt('Reference prior entry ID (optional, last 4 chars):') || null;
+      proj.log.push({ id: uid(), ts: now(), text, refs, day: today() });
+      save(); render();
+    };
+    document.getElementById('closeDayBtn').onclick = () => {
+      if (confirm('Close today? No more entries can be added to this day.')) {
+        if (!proj.closedDays) proj.closedDays = [];
+        proj.closedDays.push(today());
+        save(); render();
+      }
+    };
+  }
 }
+
+function renderLinks(el, proj) {
+  const others = data.projects.filter(p => p.id !== proj.id);
+  el.innerHTML = `
+    <div style="margin-bottom:0.75rem">
+      <label>Link to project</label>
+      <select id="linkTarget">${others.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('')}</select>
+      <label>Relationship type (required)</label>
+      <select id="linkType">${LINK_TYPES.map(t => `<option>${t}</option>`).join('')}</select>
+      <button type="button" id="addLinkBtn">Add Typed Link</button>
+    </div>
+    <div id="linkList"></div>
+  `;
+  const list = document.getElementById('linkList');
+  (proj.links || []).forEach(link => {
+    const target = data.projects.find(p => p.id === link.targetId);
+    const div = document.createElement('div');
+    div.className = 'link-badge';
+    div.innerHTML = `<span class="link-type">${link.type}</span> → ${target ? escapeHtml(target.name) : 'deleted'}`;
+    list.appendChild(div);
+  });
+  if (others.length) {
+    document.getElementById('addLinkBtn').onclick = () => {
+      const targetId = document.getElementById('linkTarget').value;
+      const type = document.getElementById('linkType').value;
+      if (!LINK_TYPES.includes(type)) return alert('Must choose a type');
+      if (!proj.links) proj.links = [];
+      proj.links.push({ type, targetId, ts: now() });
+      save(); render();
+    };
+  }
+}
+
+function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+
+function render() { renderNav(); renderWorkspace(); }
 
 document.getElementById('newProjectBtn').onclick = () => {
   document.getElementById('projName').value = '';
@@ -420,28 +393,24 @@ document.getElementById('newProjectBtn').onclick = () => {
   document.getElementById('projRepo').value = '';
   document.getElementById('projectModal').classList.add('open');
 };
-document.getElementById('cancelProject').onclick = () => {
-  document.getElementById('projectModal').classList.remove('open');
-};
+document.getElementById('cancelProject').onclick = () => document.getElementById('projectModal').classList.remove('open');
 document.getElementById('createProject').onclick = () => {
   const name = document.getElementById('projName').value.trim();
   const goal = document.getElementById('projGoal').value.trim();
   const repo = document.getElementById('projRepo').value.trim();
   if (!name || !goal) return;
-  const id = Date.now().toString();
+  const id = uid();
   data.projects.push({
-    id,
-    name,
-    goal,
-    repo,
-    phases: generateWorkflow(goal)
+    id, name, goal, repo,
+    branch: 'main',
+    branches: { main: { phases: generateWorkflow(goal) } },
+    log: [], links: [], closedDays: []
   });
   data.currentId = id;
   save();
   document.getElementById('projectModal').classList.remove('open');
   render();
 };
-
 document.getElementById('projectModal').addEventListener('click', e => {
   if (e.target.id === 'projectModal') e.target.classList.remove('open');
 });
